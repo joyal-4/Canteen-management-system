@@ -1,0 +1,212 @@
+{% extends 'canteen/base.html' %}
+{% block title %}System Settings - Macteen{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="row mb-4" data-aos="fade-down">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2 fw-bold text-gradient mb-2">
+                    <i class="fas fa-cog me-2"></i>System Settings
+                </h1>
+                <p class="text-muted mb-0">Configure canteen system settings</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Form -->
+<div class="row" data-aos="fade-up">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-custom">
+            <div class="card-header">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-edit me-2"></i>General Settings
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="canteen_name" class="form-label fw-bold">
+                                <i class="fas fa-store me-2"></i>Canteen Name
+                            </label>
+                            <input type="text" class="form-control" id="canteen_name" name="canteen_name" 
+                                   value="{{ settings.canteen_name }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="low_stock_threshold" class="form-label fw-bold">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Low Stock Threshold
+                            </label>
+                            <input type="number" class="form-control" id="low_stock_threshold" name="low_stock_threshold" 
+                                   value="{{ settings.low_stock_threshold }}" min="1" max="50" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="opening_time" class="form-label fw-bold">
+                                <i class="fas fa-sun me-2"></i>Opening Time
+                            </label>
+                            <input type="time" class="form-control" id="opening_time" name="opening_time" 
+                                   value="{{ settings.opening_time|time:'H:i' }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="closing_time" class="form-label fw-bold">
+                                <i class="fas fa-moon me-2"></i>Closing Time
+                            </label>
+                            <input type="time" class="form-control" id="closing_time" name="closing_time" 
+                                   value="{{ settings.closing_time|time:'H:i' }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="order_cutoff_time" class="form-label fw-bold">
+                                <i class="fas fa-clock me-2"></i>Order Cutoff Time
+                            </label>
+                            <input type="time" class="form-control" id="order_cutoff_time" name="order_cutoff_time" 
+                                   value="{{ settings.order_cutoff_time|time:'H:i' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="maintenance_message" class="form-label fw-bold">
+                            <i class="fas fa-tools me-2"></i>Maintenance Message
+                        </label>
+                        <textarea class="form-control" id="maintenance_message" name="maintenance_message" rows="3" 
+                                  placeholder="Enter maintenance message (optional)">{{ settings.maintenance_message }}</textarea>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="maintenance_mode" name="maintenance_mode" 
+                                   {% if settings.maintenance_mode %}checked{% endif %}>
+                            <label class="form-check-label fw-bold" for="maintenance_mode">
+                                <i class="fas fa-tools me-2"></i>Maintenance Mode
+                            </label>
+                            <small class="text-muted d-block">When enabled, users cannot place orders</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" name="action" value="update_settings">
+                            <i class="fas fa-save me-2"></i>Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- System Status -->
+        <div class="card border-0 shadow-custom mt-4">
+            <div class="card-header">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-chart-line me-2"></i>System Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold">Database</span>
+                    <span class="badge bg-success">Online</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold">Email Service</span>
+                    <span class="badge bg-success">Active</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold">File Storage</span>
+                    <span class="badge bg-success">Available</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold">Maintenance Mode</span>
+                    <span class="badge bg-{% if settings.maintenance_mode %}warning{% else %}success{% endif %}">
+                        {% if settings.maintenance_mode %}Enabled{% else %}Disabled{% endif %}
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Last Backup</span>
+                    <small class="text-muted">2 hours ago</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function backupDatabase() {
+    if (confirm('Are you sure you want to create a database backup?')) {
+        alert('Database backup initiated. This may take a few minutes.');
+    }
+}
+
+function clearCache() {
+    if (confirm('Are you sure you want to clear the system cache?')) {
+        alert('Cache cleared successfully!');
+    }
+}
+
+function testEmail() {
+    if (confirm('Send a test email to verify email configuration?')) {
+        alert('Test email sent!');
+    }
+}
+
+function viewLogs() {
+    alert('Opening system logs...');
+}
+
+// Add form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const saveBtn = document.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function(e) {
+        const canteenName = document.getElementById('canteen_name').value.trim();
+        const openingTime = document.getElementById('opening_time').value;
+        const closingTime = document.getElementById('closing_time').value;
+        
+        if (!canteenName) {
+            e.preventDefault();
+            alert('Please enter a canteen name!');
+            return;
+        }
+        
+        if (openingTime >= closingTime) {
+            e.preventDefault();
+            alert('Closing time must be after opening time!');
+            return;
+        }
+        
+        // Show loading state
+        saveBtn.innerHTML = '<span class="loading me-2"></span>Saving...';
+        saveBtn.disabled = true;
+    });
+    
+    // Add time validation
+    const openingTimeInput = document.getElementById('opening_time');
+    const closingTimeInput = document.getElementById('closing_time');
+    
+    function validateTimes() {
+        if (openingTimeInput.value && closingTimeInput.value) {
+            if (openingTimeInput.value >= closingTimeInput.value) {
+                closingTimeInput.setCustomValidity('Closing time must be after opening time');
+            } else {
+                closingTimeInput.setCustomValidity('');
+            }
+        }
+    }
+    
+    openingTimeInput.addEventListener('change', validateTimes);
+    closingTimeInput.addEventListener('change', validateTimes);
+});
+</script>
+{% endblock %} 

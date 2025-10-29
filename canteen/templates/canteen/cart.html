@@ -1,0 +1,323 @@
+{% extends 'canteen/base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart - Macteen{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="row mb-4" data-aos="fade-down">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2 fw-bold text-gradient mb-2">
+                    <i class="fas fa-shopping-cart me-2"></i>Your Cart
+                </h1>
+                <p class="text-muted mb-0">Review your items and proceed to checkout</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-utensils me-2"></i>Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cart Items -->
+  {% if cart_items %}
+    <div class="row" data-aos="fade-up">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-custom">
+                <div class="card-header">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-list me-2"></i>Cart Items ({{ cart_items.count }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+                                    <th class="border-0 ps-4">Item</th>
+                                    <th class="border-0 text-center">Quantity</th>
+                                    <th class="border-0 text-center">Price</th>
+                                    <th class="border-0 text-center">Subtotal</th>
+                                    <th class="border-0 text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in cart_items %}
+                                <tr class="cart-item-row">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            {% if item.food_item.image %}
+                                                <img src="{{ item.food_item.image.url }}" alt="{{ item.food_item.name }}" 
+                                                     class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="bg-light rounded d-flex align-items-center justify-content-center me-3" 
+                                                     style="width: 60px; height: 60px;">
+                                                    <i class="fas fa-utensils text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-1 fw-bold">{{ item.food_item.name }}</h6>
+                                                <small class="text-muted">{{ item.food_item.get_category_display }}</small>
+                                                {% if item.food_item.is_special %}
+                                                    <span class="badge bg-warning ms-2">
+                                                        <i class="fas fa-star me-1"></i>Special
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            <a href="{% url 'decrease_quantity' item.id %}" class="btn btn-sm btn-outline-secondary me-2">
+                                                <i class="fas fa-minus"></i>
+                                            </a>
+                                            <span class="fw-bold mx-2">{{ item.quantity }}</span>
+                                            <a href="{% url 'increase_quantity' item.id %}" class="btn btn-sm btn-outline-secondary ms-2">
+                                                <i class="fas fa-plus"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        {% if item.has_discount %}
+                                            <div>
+                                                <span class="text-decoration-line-through text-muted small d-block">₹{{ item.food_item.price }}</span>
+                                                <span class="fw-bold text-success">₹{{ item.get_price }}</span>
+                                                <span class="badge bg-danger small">Banner Discount</span>
+                                            </div>
+                                        {% else %}
+                                            <span class="fw-bold text-success">₹{{ item.food_item.price }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="fw-bold text-primary">₹{{ item.subtotal }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="{% url 'remove_from_cart' item.id %}" 
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Are you sure you want to remove this item?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-custom sticky-top" style="top: 100px;">
+                <div class="card-header">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-receipt me-2"></i>Order Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Items ({{ cart_items.count }})</span>
+                        <span class="fw-bold">{{ cart_items.count }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-bold">₹{{ subtotal|floatformat:2 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Tax (5%)</span>
+                        <span class="fw-bold">₹{{ tax|floatformat:2 }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="h5 fw-bold text-gradient">Total</span>
+                        <span class="h5 fw-bold text-success">₹{{ total|floatformat:2 }}</span>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'place_order' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-credit-card me-2"></i>Proceed to Checkout
+                        </a>
+                        <a href="{% url 'clear_cart' %}" 
+                           class="btn btn-outline-danger"
+                           onclick="return confirm('Are you sure you want to clear your cart?')">
+                            <i class="fas fa-trash me-2"></i>Clear Cart
+                        </a>
+                    </div>
+                    
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6 class="fw-bold mb-2">
+                            <i class="fas fa-info-circle me-2"></i>Order Information
+                        </h6>
+                        <ul class="list-unstyled small text-muted mb-0">
+                            <li><i class="fas fa-clock me-1"></i>Estimated delivery: 20-30 minutes</li>
+                            <li><i class="fas fa-shield-alt me-1"></i>Secure payment processing</li>
+                            <li><i class="fas fa-undo me-1"></i>Easy returns & refunds</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recommended Items -->
+    <div class="row mt-5" data-aos="fade-up">
+        <div class="col-12">
+            <div class="card border-0 shadow-custom">
+                <div class="card-header">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-lightbulb me-2"></i>You Might Also Like
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-utensils text-primary mb-2" style="font-size: 2rem;"></i>
+                                    <h6 class="fw-bold">Try our specials!</h6>
+                                    <small class="text-muted">Discover today's featured items</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-coffee text-warning mb-2" style="font-size: 2rem;"></i>
+                                    <h6 class="fw-bold">Beverages</h6>
+                                    <small class="text-muted">Refresh with our drinks</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-cookie-bite text-success mb-2" style="font-size: 2rem;"></i>
+                                    <h6 class="fw-bold">Snacks</h6>
+                                    <small class="text-muted">Quick bites & treats</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-ice-cream text-info mb-2" style="font-size: 2rem;"></i>
+                                    <h6 class="fw-bold">Desserts</h6>
+                                    <small class="text-muted">Sweet endings</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  {% else %}
+    <!-- Empty Cart State -->
+    <div class="row" data-aos="fade-up">
+        <div class="col-12">
+            <div class="card border-0 shadow-custom text-center py-5">
+                <div class="card-body">
+                    <div class="mb-4">
+                        <i class="fas fa-shopping-cart text-muted" style="font-size: 4rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-muted mb-3">Your Cart is Empty</h3>
+                    <p class="text-muted mb-4">Looks like you haven't added any items to your cart yet.</p>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-utensils me-2"></i>Browse Menu
+                        </a>
+                        <a href="{% url 'home' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-home me-2"></i>Go to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Cart item animations
+document.addEventListener('DOMContentLoaded', function() {
+    const cartRows = document.querySelectorAll('.cart-item-row');
+    
+    cartRows.forEach((row, index) => {
+        row.style.animation = `slideInRight 0.5s ease-out ${index * 0.1}s both`;
+    });
+    
+    // Quantity change animations
+    const quantityButtons = document.querySelectorAll('.btn-outline-secondary');
+    quantityButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            this.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 150);
+        });
+    });
+});
+
+// Add smooth scrolling for sticky elements
+window.addEventListener('scroll', function() {
+    const stickyElement = document.querySelector('.sticky-top');
+    if (stickyElement) {
+        if (window.scrollY > 100) {
+            stickyElement.style.top = '20px';
+        } else {
+            stickyElement.style.top = '100px';
+        }
+    }
+});
+</script>
+
+<style>
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.cart-item-row {
+    transition: all 0.3s ease;
+}
+
+.cart-item-row:hover {
+    background-color: rgba(99, 102, 241, 0.05);
+}
+
+.sticky-top {
+    transition: top 0.3s ease;
+}
+
+.table th {
+    font-weight: 600;
+    color: var(--gray-700);
+    background-color: var(--gray-100);
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.btn-outline-secondary:hover {
+    transform: scale(1.05);
+}
+
+.btn-outline-danger:hover {
+    transform: scale(1.05);
+}
+</style>
+{% endblock %}

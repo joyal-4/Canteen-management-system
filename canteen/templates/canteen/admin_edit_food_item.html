@@ -1,0 +1,200 @@
+{% extends 'canteen/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-edit"></i> Edit Food Item: {{ food_item.name }}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Food Item Name *</label>
+                                    <input type="text" class="form-control" id="name" name="name" value="{{ food_item.name }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="category" class="form-label">Category *</label>
+                                    <select class="form-select" id="category" name="category" required>
+                                        <option value="">Select Category</option>
+                                        {% for category_code, category_name in categories %}
+                                        <option value="{{ category_code }}" {% if food_item.category == category_code %}selected{% endif %}>
+                                            {{ category_name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="price" class="form-label">Regular Price (₹) *</label>
+                                    <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" value="{{ food_item.price }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="stock" class="form-label">Current Stock *</label>
+                                    <input type="number" class="form-control" id="stock" name="stock" min="0" value="{{ food_item.stock }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="image" class="form-label">Food Image</label>
+                            {% if food_item.image %}
+                                <div class="mb-2">
+                                    <img src="{{ food_item.image.url }}" alt="{{ food_item.name }}" style="max-width: 200px; height: auto; border-radius: 5px;">
+                                    <p class="text-muted small">Current image</p>
+                                </div>
+                            {% endif %}
+                            <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                            <div class="form-text">Upload a new image to replace the current one</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="is_special" name="is_special" {% if food_item.is_special %}checked{% endif %}>
+                                        <label class="form-check-label" for="is_special">
+                                            Mark as Special Item
+                                        </label>
+                                    </div>
+                                    <div class="form-text">Special items will be highlighted to customers</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="is_available" name="is_available" {% if food_item.is_available %}checked{% endif %}>
+                                        <label class="form-check-label" for="is_available">
+                                            Available for Ordering
+                                        </label>
+                                    </div>
+                                    <div class="form-text">Uncheck to temporarily disable this item</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Item Information</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Created:</strong> {{ food_item.created_at|date:"M d, Y H:i" }}</p>
+                                            <p class="mb-1"><strong>Last Updated:</strong> {{ food_item.updated_at|date:"M d, Y H:i" }}</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Stock Status:</strong> 
+                                                {% if food_item.stock <= 0 %}
+                                                    <span class="badge bg-danger text-white">Out of Stock</span>
+                                                {% elif food_item.stock <= 5 %}
+                                                    <span class="badge bg-warning text-dark">Low Stock</span>
+                                                {% else %}
+                                                    <span class="badge bg-success text-white">Well Stocked</span>
+                                                {% endif %}
+                                            </p>
+                                            <p class="mb-1"><strong>Availability:</strong> 
+                                                {% if food_item.is_available %}
+                                                    <span class="badge bg-success text-white">Available</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary text-white">Unavailable</span>
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'admin_food_management' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Food Management
+                            </a>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Update Food Item
+                                </button>
+                                <a href="{% url 'admin_food_management' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Preview image before upload
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            // You can add image preview functionality here if needed
+            console.log('New image selected:', file.name);
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const name = document.getElementById('name').value.trim();
+    const category = document.getElementById('category').value;
+    const price = document.getElementById('price').value;
+    const stock = document.getElementById('stock').value;
+    
+    if (!name) {
+        e.preventDefault();
+        alert('Please enter a food item name');
+        return;
+    }
+    
+    if (!category) {
+        e.preventDefault();
+        alert('Please select a category');
+        return;
+    }
+    
+    if (!price || price <= 0) {
+        e.preventDefault();
+        alert('Please enter a valid price');
+        return;
+    }
+    
+    if (stock < 0) {
+        e.preventDefault();
+        alert('Stock cannot be negative');
+        return;
+    }
+});
+
+// Auto-save draft functionality (optional)
+let autoSaveTimer;
+document.querySelectorAll('input, textarea, select').forEach(element => {
+    element.addEventListener('input', function() {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+            console.log('Auto-saving draft...');
+            // You can implement auto-save functionality here
+        }, 2000);
+    });
+});
+</script>
+{% endblock %} 

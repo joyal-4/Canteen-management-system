@@ -1,0 +1,457 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Feedback Management - Macteen{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="row mb-4" data-aos="fade-down">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2 fw-bold text-gradient mb-2">
+                    <i class="fas fa-comments me-2"></i>Feedback Management
+                </h1>
+                <p class="text-muted mb-0">Manage user feedback and reviews</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback Stats -->
+<div class="row mb-4" data-aos="fade-up">
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-custom">
+            <div class="card-body text-center">
+                <div class="bg-primary bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-comments text-white fa-lg"></i>
+                </div>
+                <h4 class="fw-bold text-gradient">{{ ratings|length }}</h4>
+                <p class="text-muted mb-0">Total Feedback</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-custom">
+            <div class="card-body text-center">
+                <div class="bg-success bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-star text-white fa-lg"></i>
+                </div>
+                <h4 class="fw-bold text-gradient">
+                    {% if ratings %}
+                        {{ avg_rating|floatformat:1 }}
+                    {% else %}
+                        0
+                    {% endif %}
+                </h4>
+                <p class="text-muted mb-0">Average Rating</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-custom">
+            <div class="card-body text-center">
+                <div class="bg-warning bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-eye text-white fa-lg"></i>
+                </div>
+                <h4 class="fw-bold text-gradient">{{ public_reviews_count }}</h4>
+                <p class="text-muted mb-0">Public Reviews</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-custom">
+            <div class="card-body text-center">
+                <div class="bg-info bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-clock text-white fa-lg"></i>
+                </div>
+                <h4 class="fw-bold text-gradient">{{ this_month_reviews_count }}</h4>
+                <p class="text-muted mb-0">This Month</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback List -->
+<div class="row" data-aos="fade-up">
+    <div class="col-12">
+        <div class="card border-0 shadow-custom">
+            <div class="card-header">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-list me-2"></i>All Feedback
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if ratings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="border-0 ps-4">User</th>
+                                    <th class="border-0">Rating</th>
+                                    <th class="border-0">Comment</th>
+                                    <th class="border-0 text-center">Date</th>
+                                    <th class="border-0 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rating in ratings %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary bg-gradient rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                                <i class="fas fa-user text-white"></i>
+                                            </div>
+                                            <div>
+                                                <strong>{{ rating.user.username }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ rating.get_display_name }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= rating.rating %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-muted"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="ms-2 fw-bold">{{ rating.rating }}/5</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if rating.comment %}
+                                            <p class="mb-0">{{ rating.comment|truncatechars:100 }}</p>
+                                        {% else %}
+                                            <span class="text-muted">No comment</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <small>
+                                            {{ rating.created_at|date:"M d, Y" }}<br>
+                                            <span class="text-muted">{{ rating.created_at|date:"H:i" }}</span>
+                                        </small>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    onclick="viewFeedbackDetails({{ rating.id }})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <form method="POST" style="display: inline;">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="toggle_visibility">
+                                                <input type="hidden" name="feedback_id" value="{{ rating.id }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-{% if rating.is_public %}warning{% else %}success{% endif %}">
+                                                    <i class="fas fa-{% if rating.is_public %}eye-slash{% else %}eye{% endif %}"></i>
+                                                </button>
+                                            </form>
+                                            <form method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this feedback?')">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="feedback_id" value="{{ rating.id }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-comments text-muted fa-3x mb-3"></i>
+                        <h4 class="text-muted">No Feedback Yet</h4>
+                        <p class="text-muted">No user feedback has been submitted yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Feedback Details Modal -->
+<div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="feedbackModalLabel">
+                    <i class="fas fa-comments me-2"></i>Review Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="feedbackModalBody">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading review details...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+// Pass review data from Django template to JavaScript
+const reviewsData = [
+    {% for rating in ratings %}
+    {
+        id: {{ rating.id }},
+        user: "{{ rating.user.username|escapejs }}",
+        user_display: "{{ rating.get_display_name|escapejs }}",
+        rating: {{ rating.rating }},
+        title: "{{ rating.title|default:''|escapejs }}",
+        comment: "{{ rating.comment|escapejs }}",
+        food_item: "{{ rating.food_item.name|default:'N/A'|escapejs }}",
+        created_at: "{{ rating.created_at|date:'M d, Y H:i' }}",
+        is_public: {{ rating.is_public|lower }},
+        is_anonymous: {{ rating.is_anonymous|lower }},
+        would_recommend: {{ rating.would_recommend|lower }},
+        value_for_money: {{ rating.value_for_money|default:"null" }},
+        service_rating: {{ rating.service_rating|default:"null" }},
+        visit_date: "{{ rating.visit_date|default:''|date:'M d, Y' }}",
+        helpful_votes: {{ rating.helpful_votes }},
+        business_response: "{{ rating.business_response|default:''|escapejs }}",
+        response_date: "{{ rating.response_date|default:''|date:'M d, Y H:i' }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+
+function viewFeedbackDetails(feedbackId) {
+    // Show loading state
+    const modalBody = document.getElementById('feedbackModalBody');
+    modalBody.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading review details...</p>
+        </div>
+    `;
+
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('feedbackModal'));
+    modal.show();
+
+    // Fetch review details
+    fetchReviewDetails(feedbackId);
+}
+
+function fetchReviewDetails(feedbackId) {
+    const review = reviewsData.find(r => r.id === feedbackId);
+
+    if (review) {
+        const modalBody = document.getElementById('feedbackModalBody');
+        modalBody.innerHTML = `
+            <div class="row">
+                <div class="col-md-8">
+                    <h4 class="mb-3">
+                        <i class="fas fa-user-circle me-2 text-primary"></i>
+                        ${review.user_display}
+                        ${review.is_anonymous ? '<span class="badge bg-secondary ms-2">Anonymous</span>' : ''}
+                    </h4>
+
+                    <div class="mb-3">
+                        <h5 class="text-muted mb-2">Rating</h5>
+                        <div class="d-flex align-items-center">
+                            ${generateStars(review.rating)}
+                            <span class="ms-3 fw-bold">${review.rating}/5</span>
+                        </div>
+                    </div>
+
+                    ${review.title ? `<div class="mb-3"><h5 class="text-muted mb-2">Title</h5><p class="fw-semibold">${review.title}</p></div>` : ''}
+
+                    <div class="mb-3">
+                        <h5 class="text-muted mb-2">Review</h5>
+                        <p class="border rounded p-3 bg-light">${review.comment || 'No comment provided'}</p>
+                    </div>
+
+                    ${review.food_item !== 'N/A' ? `<div class="mb-3"><h5 class="text-muted mb-2">Food Item</h5><p><i class="fas fa-utensils me-2"></i>${review.food_item}</p></div>` : ''}
+
+                    <!-- Business Response Section -->
+                    <div class="mb-3">
+                        <h5 class="text-muted mb-2">Business Response</h5>
+                        ${review.business_response ? `
+                            <div class="business-response-section border rounded p-3 bg-light">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-shield-alt text-primary me-2"></i>
+                                    <strong>Canteen Management</strong>
+                                    <small class="text-muted ms-auto">${review.response_date || 'Date not available'}</small>
+                                </div>
+                                <p class="mb-2">${review.business_response}</p>
+                                <button class="btn btn-sm btn-outline-primary" onclick="editBusinessResponse(${review.id})">
+                                    <i class="fas fa-edit me-1"></i>Edit Response
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="no-response-section border rounded p-3 bg-light text-center">
+                                <i class="fas fa-reply text-muted fa-2x mb-2"></i>
+                                <p class="text-muted mb-2">No response yet</p>
+                                <button class="btn btn-sm btn-primary" onclick="addBusinessResponse(${review.id})">
+                                    <i class="fas fa-plus me-1"></i>Add Response
+                                </button>
+                            </div>
+                        `}
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="bg-light rounded p-3">
+                        <h6 class="text-muted mb-3">Review Details</h6>
+
+                        <div class="mb-2">
+                            <small class="text-muted">Date Posted</small>
+                            <p class="mb-1"><i class="fas fa-calendar me-2"></i>${review.created_at}</p>
+                        </div>
+
+                        <div class="mb-2">
+                            <small class="text-muted">Visibility</small>
+                            <p class="mb-1">
+                                <i class="fas fa-${review.is_public ? 'eye' : 'eye-slash'} me-2"></i>
+                                ${review.is_public ? 'Public' : 'Private'}
+                            </p>
+                        </div>
+
+                        ${review.would_recommend !== false ? `
+                        <div class="mb-2">
+                            <small class="text-muted">Would Recommend</small>
+                            <p class="mb-1">
+                                <i class="fas fa-thumbs-${review.would_recommend ? 'up text-success' : 'down text-danger'} me-2"></i>
+                                ${review.would_recommend ? 'Yes' : 'No'}
+                            </p>
+                        </div>
+                        ` : ''}
+
+                        ${review.value_for_money ? `
+                        <div class="mb-2">
+                            <small class="text-muted">Value for Money</small>
+                            <p class="mb-1">${generateStars(review.value_for_money)} (${review.value_for_money}/5)</p>
+                        </div>
+                        ` : ''}
+
+                        ${review.service_rating ? `
+                        <div class="mb-2">
+                            <small class="text-muted">Service Rating</small>
+                            <p class="mb-1">${generateStars(review.service_rating)} (${review.service_rating}/5)</p>
+                        </div>
+                        ` : ''}
+
+                        ${review.visit_date ? `
+                        <div class="mb-2">
+                            <small class="text-muted">Visit Date</small>
+                            <p class="mb-1"><i class="fas fa-calendar-alt me-2"></i>${review.visit_date}</p>
+                        </div>
+                        ` : ''}
+
+                        <div class="mb-2">
+                            <small class="text-muted">Helpful Votes</small>
+                            <p class="mb-1"><i class="fas fa-thumbs-up me-2"></i>${review.helpful_votes}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else {
+        const modalBody = document.getElementById('feedbackModalBody');
+        modalBody.innerHTML = `
+            <div class="text-center text-danger">
+                <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                <h5>Review Not Found</h5>
+                <p>The requested review could not be found.</p>
+            </div>
+        `;
+    }
+}
+
+function generateStars(rating) {
+    let stars = '';
+    for (let i = 1; i <= 5; i++) {
+        if (i <= rating) {
+            stars += '<i class="fas fa-star text-warning"></i>';
+        } else {
+            stars += '<i class="far fa-star text-muted"></i>';
+        }
+    }
+    return stars;
+}
+
+function editBusinessResponse(reviewId) {
+    const review = reviewsData.find(r => r.id === reviewId);
+    if (!review) return;
+
+    const currentResponse = review.business_response || '';
+
+    const modalBody = document.getElementById('feedbackModalBody');
+    modalBody.innerHTML = `
+        <div class="business-response-editor">
+            <h5 class="mb-3"><i class="fas fa-reply me-2"></i>Edit Business Response</h5>
+            <form id="businessResponseForm">
+                <div class="mb-3">
+                    <label for="responseText" class="form-label">Response Message</label>
+                    <textarea class="form-control" id="responseText" rows="4" required>${currentResponse}</textarea>
+                    <div class="form-text">Write a professional response to this customer review.</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Save Response
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="fetchReviewDetails(${reviewId})">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    `;
+
+    // Handle form submission
+    document.getElementById('businessResponseForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        saveBusinessResponse(reviewId);
+    });
+}
+
+function addBusinessResponse(reviewId) {
+    editBusinessResponse(reviewId); // Same function for both add and edit
+}
+
+async function saveBusinessResponse(reviewId) {
+    const responseText = document.getElementById('responseText').value.trim();
+
+    if (!responseText) {
+        alert('Please enter a response message.');
+        return;
+    }
+
+    try {
+        const response = await fetch('/admin-feedback-management/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: new URLSearchParams({
+                'action': 'add_response',
+                'feedback_id': reviewId,
+                'response_text': responseText
+            })
+        });
+
+        if (response.ok) {
+            // Refresh the page to show updated data
+            window.location.reload();
+        } else {
+            alert('Error saving response. Please try again.');
+        }
+    } catch (error) {
+        alert('Network error. Please check your connection and try again.');
+    }
+}
+</script>
+{% endblock %}

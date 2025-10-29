@@ -1,0 +1,280 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Checkout - Macteen{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-custom" data-aos="fade-up">
+            <div class="card-header text-center py-4">
+                <div class="mb-3">
+                    <div class="bg-primary bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fas fa-shopping-cart text-white fa-2x"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold text-gradient mb-2">Checkout</h2>
+                <p class="text-muted mb-0">Review your order and select payment method</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Order Summary -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fas fa-list me-2"></i>Order Summary
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th class="text-center">Quantity</th>
+                                        <th class="text-center">Price</th>
+                                        <th class="text-center">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart_items %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if item.food_item.image %}
+                                                <img src="{{ item.food_item.image.url }}" alt="{{ item.food_item.name }}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                                {% else %}
+                                                <div class="bg-light rounded d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                                    <i class="fas fa-utensils text-muted"></i>
+                                                </div>
+                                                {% endif %}
+                                                <div>
+                                                    <strong>{{ item.food_item.name }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">{{ item.food_item.get_category_display }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-primary">{{ item.quantity }}</span>
+                                        </td>
+                                        <td class="text-center">₹{{ item.food_item.price }}</td>
+                                        <td class="text-center fw-bold">₹{{ item.subtotal }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-primary">
+                                        <td colspan="3" class="text-end fw-bold">Total:</td>
+                                        <td class="text-center fw-bold">₹{{ total }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Method Selection -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fas fa-credit-card me-2"></i>Select Payment Method
+                        </h5>
+                        <form method="POST" id="checkoutForm">
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-2 payment-method-card" data-method="qr_code">
+                                        <div class="card-body text-center p-4">
+                                            <div class="mb-3">
+                                                <i class="fas fa-qrcode text-primary fa-3x"></i>
+                                            </div>
+                                            <h6 class="fw-bold">QR Code Payment</h6>
+                                            <p class="text-muted small mb-3">Scan QR code with any UPI app</p>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="payment_method" id="qr_payment" value="qr_code" required>
+                                                <label class="form-check-label" for="qr_payment">
+                                                    Pay with QR Code
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-2 payment-method-card" data-method="cod">
+                                        <div class="card-body text-center p-4">
+                                            <div class="mb-3">
+                                                <i class="fas fa-money-bill-wave text-success fa-3x"></i>
+                                            </div>
+                                            <h6 class="fw-bold">Cash on Delivery</h6>
+                                            <p class="text-muted small mb-3">Pay when you collect your order</p>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="payment_method" id="cod_payment" value="cod" required>
+                                                <label class="form-check-label" for="cod_payment">
+                                                    Pay on Pickup
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Notes -->
+                            <div class="mb-4">
+                                <label for="order_notes" class="form-label fw-bold">
+                                    <i class="fas fa-sticky-note me-2"></i>Order Notes (Optional)
+                                </label>
+                                <textarea class="form-control" id="order_notes" name="note" rows="3" 
+                                          placeholder="Any special instructions for your order..."></textarea>
+                            </div>
+                            
+                            <!-- Terms and Conditions -->
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="terms_accept" required>
+                                    <label class="form-check-label" for="terms_accept">
+                                        I agree to the <a href="#" class="text-primary">Terms and Conditions</a> and confirm my order
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-flex gap-3">
+                                <a href="{% url 'view_cart' %}" class="btn btn-outline-secondary flex-fill">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Cart
+                                </a>
+                                <button type="submit" class="btn btn-primary flex-fill" id="placeOrderBtn">
+                                    <i class="fas fa-check me-2"></i>Place Order
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payment Info -->
+        <div class="row mt-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-md-6">
+                <div class="card border-0 bg-light">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-info-circle me-2"></i>QR Payment Info
+                        </h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="fas fa-check text-success me-2"></i>Scan QR code with any UPI app</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Google Pay, PhonePe, Paytm supported</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Instant payment verification</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Secure and encrypted</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 bg-light">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-info-circle me-2"></i>COD Payment Info
+                        </h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="fas fa-check text-success me-2"></i>Pay when you collect your order</li>
+                            <li><i class="fas fa-check text-success me-2"></i>No advance payment required</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Order prepared after confirmation</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Cash only at pickup</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('checkoutForm');
+    const placeOrderBtn = document.getElementById('placeOrderBtn');
+    const paymentCards = document.querySelectorAll('.payment-method-card');
+    const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+    
+    // Payment method selection
+    paymentRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Remove active class from all cards
+            paymentCards.forEach(card => {
+                card.classList.remove('border-primary');
+                card.classList.add('border-secondary');
+            });
+            
+            // Add active class to selected card
+            const selectedCard = document.querySelector(`[data-method="${this.value}"]`);
+            if (selectedCard) {
+                selectedCard.classList.remove('border-secondary');
+                selectedCard.classList.add('border-primary');
+            }
+        });
+    });
+    
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        const selectedPayment = document.querySelector('input[name="payment_method"]:checked');
+        const termsAccepted = document.getElementById('terms_accept').checked;
+        
+        if (!selectedPayment) {
+            e.preventDefault();
+            alert('Please select a payment method!');
+            return;
+        }
+        
+        if (!termsAccepted) {
+            e.preventDefault();
+            alert('Please accept the terms and conditions!');
+            return;
+        }
+        
+        // Show loading state
+        placeOrderBtn.innerHTML = '<span class="loading me-2"></span>Processing...';
+        placeOrderBtn.disabled = true;
+    });
+    
+    // Add hover effects to payment cards
+    paymentCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            if (!this.querySelector('input').checked) {
+                this.style.transform = 'translateY(-2px)';
+            }
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+        
+        // Make entire card clickable
+        card.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+            radio.dispatchEvent(new Event('change'));
+        });
+    });
+});
+</script>
+
+<style>
+.payment-method-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.payment-method-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.payment-method-card.border-primary {
+    background-color: rgba(99, 102, 241, 0.05);
+}
+
+.table tbody tr:hover {
+    background-color: rgba(99, 102, 241, 0.05);
+}
+</style>
+{% endblock %} 

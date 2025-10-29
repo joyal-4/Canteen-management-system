@@ -1,0 +1,318 @@
+{% extends 'canteen/admin_base.html' %}
+{% block title %}Admin Dashboard - Macteen{% endblock %}
+
+{% block header_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Quick Stats Cards -->
+<div class="row mb-4" data-aos="fade-up">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="admin-card h-100">
+            <div class="admin-card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-primary bg-gradient rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-calendar text-white fa-lg"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted text-uppercase mb-1">Today's Revenue</h6>
+                        <h3 class="fw-bold text-gradient mb-0">₹{{ today_revenue|floatformat:2 }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="admin-card h-100">
+            <div class="admin-card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-success bg-gradient rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-clock text-white fa-lg"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted text-uppercase mb-1">Pending Orders</h6>
+                        <h3 class="fw-bold text-gradient mb-0">{{ pending_orders }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="admin-card h-100">
+            <div class="admin-card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-warning bg-gradient rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-exclamation-triangle text-white fa-lg"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted text-uppercase mb-1">Low Stock Items</h6>
+                        <h3 class="fw-bold text-gradient mb-0">{{ low_stock_items.count }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="admin-card h-100">
+            <div class="admin-card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <div class="bg-info bg-gradient rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-users text-white fa-lg"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted text-uppercase mb-1">Total Users</h6>
+                        <h3 class="fw-bold text-gradient mb-0">{{ total_users }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue Overview & Quick Actions -->
+<div class="row mb-4" data-aos="fade-up">
+    <div class="col-xl-8 col-lg-7">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-chart-line me-2"></i>Revenue Overview
+                </h5>
+            </div>
+            <div class="admin-card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h4 class="fw-bold text-success mb-1">₹{{ weekly_revenue|floatformat:2 }}</h4>
+                            <p class="text-muted mb-0">This Week</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h4 class="fw-bold text-info mb-1">₹{{ monthly_revenue|floatformat:2 }}</h4>
+                            <p class="text-muted mb-0">This Month</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h4 class="fw-bold text-warning mb-1">{{ total_orders }}</h4>
+                            <p class="text-muted mb-0">Total Orders</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<!-- Recent Orders & Low Stock -->
+<div class="row" data-aos="fade-up">
+    <div class="col-xl-8 col-lg-7">
+        <div class="admin-card">
+            <div class="admin-card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-list me-2"></i>Recent Orders
+                </h5>
+                <a href="{% url 'admin_manage_orders' %}" class="btn btn-admin-primary btn-sm">
+                    <i class="fas fa-eye me-1"></i>View All
+                </a>
+            </div>
+            <div class="admin-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="border-0 ps-4">Order ID</th>
+                                <th class="border-0">Customer</th>
+                                <th class="border-0 text-center">Amount</th>
+                                <th class="border-0 text-center">Status</th>
+                                <th class="border-0 text-center">Date</th>
+                                <th class="border-0 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td class="ps-4">
+                                    <strong>#{{ order.id }}</strong>
+                                </td>
+                                <td>
+                                    <div>
+                                        <strong>{{ order.user.username }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ order.user.userprofile.admission_number }}</small>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <strong class="text-success">₹{{ order.total_amount }}</strong>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-{{ order.get_status_color }}">
+                                        {{ order.status|title }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <small>
+                                        {{ order.created_at|date:"M d, Y" }}<br>
+                                        <span class="text-muted">{{ order.created_at|date:"H:i" }}</span>
+                                    </small>
+                                </td>
+                                <td class="text-center">
+                                    <a href="{% url 'admin_order_details' order.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <div class="text-muted">
+                                        <i class="fas fa-inbox fa-2x mb-3"></i>
+                                        <p class="mb-0">No orders yet</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-5">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Low Stock Alerts
+                </h5>
+            </div>
+            <div class="admin-card-body">
+                {% if low_stock_items %}
+                    <div class="list-group list-group-flush">
+                        {% for item in low_stock_items %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                            <div>
+                                <strong>{{ item.name }}</strong>
+                                <br>
+                                <small class="text-muted">{{ item.category|title }}</small>
+                            </div>
+                            <span class="badge bg-warning">{{ item.stock }} left</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'admin_food_management' %}" class="btn btn-warning w-100">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Restock Items
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle text-success fa-2x mb-3"></i>
+                        <p class="text-success mb-0">All items are well stocked!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Selling Items -->
+<div class="row mt-4" data-aos="fade-up">
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-star me-2"></i>Top Selling Items
+                </h5>
+            </div>
+            <div class="admin-card-body">
+                {% if top_selling_items %}
+                    <div class="row">
+                        {% for item in top_selling_items %}
+                        <div class="col-md-3 mb-3">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body text-center">
+                                    <div class="bg-success bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                        <i class="fas fa-star text-white"></i>
+                                    </div>
+                                    <h6 class="fw-bold mb-1">{{ item.food_item__name }}</h6>
+                                    <p class="text-muted mb-0">{{ item.total_quantity }} sold</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-bar text-muted fa-2x mb-3"></i>
+                        <p class="text-muted mb-0">No sales data available yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Real-time updates script
+function updateStats() {
+    fetch('{% url "admin_get_stats" %}')
+        .then(response => response.json())
+        .then(data => {
+            // Update stats with animation
+            const elements = document.querySelectorAll('.fw-bold.text-gradient');
+            elements.forEach((element, index) => {
+                const originalText = element.textContent;
+                const newValue = index === 0 ? '₹' + data.today_revenue.toFixed(2) : 
+                               index === 1 ? data.pending_orders :
+                               index === 2 ? data.low_stock_items : originalText;
+                
+                if (originalText !== newValue) {
+                    element.style.transform = 'scale(1.1)';
+                    element.style.color = 'var(--admin-success)';
+                    setTimeout(() => {
+                        element.textContent = newValue;
+                        element.style.transform = 'scale(1)';
+                        element.style.color = '';
+                    }, 200);
+                }
+            });
+        })
+        .catch(error => console.error('Error updating stats:', error));
+}
+
+// Update stats every 30 seconds
+setInterval(updateStats, 30000);
+
+// Initial update
+updateStats();
+
+// Add hover effects to cards
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.admin-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+{% endblock %} 

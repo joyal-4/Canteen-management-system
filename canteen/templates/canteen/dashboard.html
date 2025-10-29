@@ -1,0 +1,194 @@
+{% extends 'canteen/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Macteen{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Horizontal Category Cards Row -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a class="category-card {% if not selected_category %}active{% endif %}" href="{% url 'dashboard' %}">
+                    <i class="fas fa-th-large"></i>
+                    <span>All Items</span>
+                </a>
+                <a class="category-card {% if selected_category == 'breakfast' %}active{% endif %}" href="{% url 'dashboard' %}?category=breakfast">
+                    <i class="fas fa-coffee"></i>
+                    <span>Breakfast</span>
+                </a>
+                <a class="category-card {% if selected_category == 'lunch' %}active{% endif %}" href="{% url 'dashboard' %}?category=lunch">
+                    <i class="fas fa-hamburger"></i>
+                    <span>Lunch</span>
+                </a>
+                <a class="category-card {% if selected_category == 'dinner' %}active{% endif %}" href="{% url 'dashboard' %}?category=dinner">
+                    <i class="fas fa-utensils"></i>
+                    <span>Dinner</span>
+                </a>
+                <a class="category-card {% if selected_category == 'snacks' %}active{% endif %}" href="{% url 'dashboard' %}?category=snacks">
+                    <i class="fas fa-cookie-bite"></i>
+                    <span>Snacks</span>
+                </a>
+                <a class="category-card {% if selected_category == 'desserts' %}active{% endif %}" href="{% url 'dashboard' %}?category=desserts">
+                    <i class="fas fa-ice-cream"></i>
+                    <span>Desserts</span>
+                </a>
+                <a class="category-card {% if selected_category == 'beverages' %}active{% endif %}" href="{% url 'dashboard' %}?category=beverages">
+                    <i class="fas fa-glass-water"></i>
+                    <span>Beverages</span>
+                </a>
+            </div>
+            {% if selected_category %}
+            <div class="text-center mt-3">
+                <span class="badge bg-primary">Active Filter: {{ selected_category|title }}</span>
+                <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary ms-2">Clear Filter</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Custom Styles for Category Cards -->
+    <style>
+        .category-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 0.75rem;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            color: #495057;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            min-width: 120px;
+            text-align: center;
+        }
+        .category-card:hover {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(220, 53, 69, 0.3);
+            border-color: #dc3545;
+        }
+        .category-card.active {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            box-shadow: 0 6px 12px rgba(220, 53, 69, 0.3);
+            border-color: #dc3545;
+        }
+        .category-card i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .badge.bg-primary {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+    </style>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Food Items -->
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-utensils me-2"></i>Available Food Items{% if selected_category %} - {{ selected_category|title }}{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4" id="foodItemsContainer">
+                        {% if food_items %}
+                            {% for item in food_items %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 border-0 shadow-sm hover-lift">
+                                    <div class="position-relative overflow-hidden">
+                                        {% if item.image %}
+                                        <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover; transition: transform 0.3s ease;">
+                                        {% else %}
+                                        <div class="card-img-top bg-gradient-light d-flex align-items-center justify-content-center position-relative" style="height: 200px;">
+                                            <i class="fas fa-utensils fa-3x text-primary"></i>
+                                            <div class="position-absolute top-0 start-0 w-100 h-100 bg-gradient-primary opacity-10"></div>
+                                        </div>
+                                        {% endif %}
+                                        {% if item.category %}
+                                        <div class="position-absolute bottom-0 start-0 m-2">
+                                            <span class="badge bg-white text-dark shadow-sm">
+                                                <i class="fas fa-tag me-1"></i>{{ item.category|title }}
+                                            </span>
+                                        </div>
+                                        {% endif %}
+                                        {% if item.is_available %}
+                                        <div class="position-absolute top-0 start-0 m-2">
+                                            <span class="badge bg-success shadow">
+                                                <i class="fas fa-check-circle me-1"></i>Available
+                                            </span>
+                                        </div>
+                                        {% endif %}
+                                        {% if item.is_special %}
+                                        <div class="position-absolute top-0 end-0 m-2">
+                                            <span class="badge bg-warning shadow">
+                                                <i class="fas fa-star me-1"></i>Special
+                                            </span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title fw-bold text-dark mb-2">{{ item.name }}</h6>
+
+                                        <!-- Review Rating Display -->
+                                        {% with avg_rating=item.get_average_rating review_count=item.get_review_count %}
+                                        {% if avg_rating %}
+                                        <div class="review-display mb-2">
+                                            <div class="d-flex align-items-center mb-1">
+                                                <div class="golden-stars-small me-2">
+                                                    {% for i in "12345" %}
+                                                        <i class="fas fa-star fa-sm {% if forloop.counter <= avg_rating|floatformat:0 %}text-warning{% else %}text-muted{% endif %}"></i>
+                                                    {% endfor %}
+                                                </div>
+                                                <span class="rating-text-small">{{ avg_rating|floatformat:1 }}</span>
+                                                {% if review_count %}
+                                                    <span class="text-muted small ms-1">({{ review_count }} reviews)</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                        {% endwith %}
+
+                                        <p class="card-text text-muted small mb-3">{{ item.description|truncatechars:60 }}</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <span class="fw-bold text-primary fs-5">₹{{ item.price|floatformat:2 }}</span>
+                                                {% if item.category %}
+                                                <small class="text-muted d-block">{{ item.category|title }}</small>
+                                                {% endif %}
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <a href="{% url 'add_to_cart' item.id %}" class="btn btn-primary btn-sm shadow">
+                                                    <i class="fas fa-plus me-1"></i>Add to Cart
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-12 text-center py-4">
+                                <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No food items available at the moment.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Cart functionality is now handled by Django URLs
+</script>
+{% endblock %}

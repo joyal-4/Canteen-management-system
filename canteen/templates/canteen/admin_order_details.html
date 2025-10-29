@@ -1,0 +1,366 @@
+{% extends 'canteen/base.html' %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="text-primary">
+                        <i class="fas fa-receipt"></i> Order Details #{{ order.id }}
+                    </h2>
+                    <p class="text-muted">Complete order information and management</p>
+                </div>
+                <div>
+                    <a href="{% url 'admin_manage_orders' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Orders
+                    </a>
+                    <button class="btn btn-primary" onclick="printOrder()">
+                        <i class="fas fa-print"></i> Print Receipt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Order Information -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Order Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Customer Details</h6>
+                            <p><strong>Name:</strong> {{ order.user.username }}</p>
+                            <p><strong>Admission Number:</strong> {{ order.user.userprofile.admission_number }}</p>
+                            <p><strong>Email:</strong> {{ order.user.email|default:"Not provided" }}</p>
+                            <p><strong>Phone:</strong> {{ order.user.userprofile.phone_number|default:"Not provided" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Order Details</h6>
+                            <p><strong>Order ID:</strong> #{{ order.id }}</p>
+                            <p><strong>Date:</strong> {{ order.created_at|date:"M d, Y H:i" }}</p>
+                            <p><strong>Status:</strong> 
+                                <span class="badge bg-{{ order.get_status_color }}">
+                                    {{ order.status|title }}
+                                </span>
+                            </p>
+                            <p><strong>Payment Status:</strong> 
+                                <span class="badge bg-{% if order.payment_status == 'completed' %}success{% elif order.payment_status == 'pending' %}warning{% else %}secondary{% endif %}">
+                                    {{ order.payment_status|title }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if order.note %}
+                    <div class="mt-3">
+                        <h6>Order Notes</h6>
+                        <div class="alert alert-info">
+                            {{ order.note }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Order Items</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order_items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.food_item.image %}
+                                                <img src="{{ item.food_item.image.url }}" alt="{{ item.food_item.name }}" 
+                                                     style="width: 40px; height: 40px; object-fit: cover; border-radius: 5px; margin-right: 10px;">
+                                            {% else %}
+                                                <div class="bg-light d-flex align-items-center justify-content-center" 
+                                                     style="width: 40px; height: 40px; border-radius: 5px; margin-right: 10px;">
+                                                    <i class="fas fa-utensils text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <strong>{{ item.food_item.name }}</strong>
+                                                {% if item.food_item.description %}
+                                                    <br><small class="text-muted">{{ item.food_item.description }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info text-dark">{{ item.food_item.get_category_display }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ item.quantity }}</span>
+                                    </td>
+                                    <td>
+                                        <strong>₹{{ item.price }}</strong>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">₹{{ item.subtotal }}</strong>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="text-end"><strong>Total:</strong></td>
+                                    <td><strong class="text-success">₹{{ order.total }}</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Actions & Status -->
+        <div class="col-lg-4">
+            <!-- Status Update -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Update Status</h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{% url 'admin_update_order_status' order.id %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Order Status</label>
+                            <select class="form-select" id="status" name="status" required>
+                                {% for status_code, status_name in order.STATUS_CHOICES %}
+                                <option value="{{ status_code }}" {% if order.status == status_code %}selected{% endif %}>
+                                    {{ status_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="note" class="form-label">Add Note</label>
+                            <textarea class="form-control" id="note" name="note" rows="3" 
+                                      placeholder="Add a note about this status change...">{{ order.note }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-save"></i> Update Status
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'admin_edit_user' order.user.id %}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-user-edit"></i> View Customer Profile
+                        </a>
+                        {% if order.status == 'pending' %}
+                        <form method="POST" action="{% url 'admin_update_order_status' order.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="cancelled">
+                            <button type="submit" class="btn btn-outline-danger btn-sm btn-block"
+                                    onclick="return confirm('Are you sure you want to cancel this order?')">
+                                <i class="fas fa-times"></i> Cancel Order
+                            </button>
+                        </form>
+                        {% endif %}
+                        <button class="btn btn-outline-secondary btn-sm" onclick="sendNotification()">
+                            <i class="fas fa-bell"></i> Send Notification
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Timeline -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Order Timeline</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Order Placed</h6>
+                                <p class="timeline-text">{{ order.created_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                        {% if order.status != 'pending' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Order Received</h6>
+                                <p class="timeline-text">{{ order.updated_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if order.status in 'preparing,ready,delivered,completed' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-warning"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Preparing</h6>
+                                <p class="timeline-text">Order is being prepared</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if order.status in 'ready,delivered,completed' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Ready for Pickup</h6>
+                                <p class="timeline-text">Order is ready</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if order.status == 'completed' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Completed</h6>
+                                <p class="timeline-text">Order completed successfully</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -35px;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 3px #e3e6f0;
+}
+
+.timeline-content {
+    padding-left: 15px;
+}
+
+.timeline-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.timeline-text {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: #858796;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -29px;
+    top: 12px;
+    width: 2px;
+    height: calc(100% + 8px);
+    background-color: #e3e6f0;
+}
+</style>
+
+<script>
+function printOrder() {
+    const printContent = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h2 style="text-align: center; color: #333;">Canteen Receipt</h2>
+            <hr>
+            <div style="margin-bottom: 20px;">
+                <p><strong>Order ID:</strong> #{{ order.id }}</p>
+                <p><strong>Customer:</strong> {{ order.user.username }}</p>
+                <p><strong>Date:</strong> {{ order.created_at|date:"M d, Y H:i" }}</p>
+                <p><strong>Status:</strong> {{ order.status|title }}</p>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                <thead>
+                    <tr style="background-color: #f8f9fc;">
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Item</th>
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Qty</th>
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Price</th>
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order_items %}
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">{{ item.food_item.name }}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">{{ item.quantity }}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">₹{{ item.price }}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">₹{{ item.subtotal }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background-color: #f8f9fc;">
+                        <td colspan="3" style="border: 1px solid #ddd; padding: 8px; text-align: right;"><strong>Total:</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;"><strong>₹{{ order.total }}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div style="text-align: center; margin-top: 30px;">
+                <p>Thank you for your order!</p>
+                <p style="font-size: 12px; color: #666;">Generated on {{ order.created_at|date:"M d, Y H:i" }}</p>
+            </div>
+        </div>
+    `;
+    
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+function sendNotification() {
+    // This would typically send a notification to the customer
+    alert('Notification feature would be implemented here');
+}
+
+// Auto-refresh order status (optional)
+function refreshOrderStatus() {
+    // This could be implemented with AJAX to refresh order status in real-time
+    console.log('Refreshing order status...');
+}
+
+// Refresh every 30 seconds
+setInterval(refreshOrderStatus, 30000);
+</script>
+{% endblock %} 

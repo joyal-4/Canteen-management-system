@@ -1,0 +1,27 @@
+{% extends 'canteen/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>My Orders</h2>
+    {% if orders %}
+        <div class="list-group mt-3">
+            {% for order in orders %}
+                <a href="{% url 'order_tracking' order.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <div>
+                        <div><strong>Order #{{ order.id }}</strong> - {{ order.created_at|date:'Y-m-d H:i' }}</div>
+                        <div>Status: {{ order.status|title }} | Payment: {{ order.payment_status|title }}</div>
+                    </div>
+                    <div>
+                        <span class="badge bg-primary rounded-pill">₹{{ order.total }}</span>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mt-3">You have no orders yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+

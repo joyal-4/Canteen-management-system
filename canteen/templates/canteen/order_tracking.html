@@ -1,0 +1,454 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Order Tracking - Macteen{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-custom" data-aos="fade-up">
+            <div class="card-header text-center py-4">
+                <div class="mb-3">
+                    <div class="bg-primary bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fas fa-truck text-white fa-2x"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold text-gradient mb-2">Order Tracking</h2>
+                <p class="text-muted mb-0">Track your order #{{ order.order_number }}</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Order Summary -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Order #:</strong> {{ order.order_number }}<br>
+                                    <strong>Total Amount:</strong> ₹{{ order.total }}<br>
+                                    <strong>Payment:</strong> {{ order.get_payment_status_display }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Order Date:</strong> {{ order.created_at|date:"M d, Y" }}<br>
+                                    <strong>Order Time:</strong> {{ order.created_at|time:"H:i" }}<br>
+                                    <strong>Items:</strong> {{ order.items.count }} items
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Progress -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="fw-bold mb-4">
+                            <i class="fas fa-route me-2"></i>Order Progress
+                        </h5>
+                        
+                        <!-- Progress Timeline -->
+                        <div class="timeline">
+                            <div class="timeline-item {% if order.status in 'pending,confirmed,preparing,ready,delivered' %}active{% endif %}">
+                                <div class="timeline-marker bg-success">
+                                    <i class="fas fa-check text-white"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6 class="fw-bold">Order Placed</h6>
+                                    <p class="text-muted small mb-0">{{ order.created_at|time:"H:i" }}</p>
+                                    <small class="text-success">Order successfully placed</small>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item {% if order.status in 'confirmed,preparing,ready,delivered' %}active{% endif %}">
+                                <div class="timeline-marker {% if order.status in 'confirmed,preparing,ready,delivered' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    <i class="fas fa-check text-white"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6 class="fw-bold">Order Confirmed</h6>
+                                    <p class="text-muted small mb-0">
+                                        {% if order.status in 'confirmed,preparing,ready,delivered' %}
+                                            {{ order.updated_at|time:"H:i" }}
+                                        {% else %}
+                                            Pending
+                                        {% endif %}
+                                    </p>
+                                    <small class="{% if order.status in 'confirmed,preparing,ready,delivered' %}text-success{% else %}text-muted{% endif %}">
+                                        {% if order.status in 'confirmed,preparing,ready,delivered' %}
+                                            Order confirmed and being prepared
+                                        {% else %}
+                                            Waiting for confirmation
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item {% if order.status in 'preparing,ready,delivered' %}active{% endif %}">
+                                <div class="timeline-marker {% if order.status in 'preparing,ready,delivered' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    <i class="fas fa-check text-white"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6 class="fw-bold">Preparing</h6>
+                                    <p class="text-muted small mb-0">
+                                        {% if order.status in 'preparing,ready,delivered' %}
+                                            {{ order.updated_at|time:"H:i" }}
+                                        {% else %}
+                                            Pending
+                                        {% endif %}
+                                    </p>
+                                    <small class="{% if order.status in 'preparing,ready,delivered' %}text-success{% else %}text-muted{% endif %}">
+                                        {% if order.status in 'preparing,ready,delivered' %}
+                                            Your order is being prepared
+                                        {% else %}
+                                            Waiting to start preparation
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item {% if order.status in 'ready,delivered' %}active{% endif %}">
+                                <div class="timeline-marker {% if order.status in 'ready,delivered' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    <i class="fas fa-check text-white"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6 class="fw-bold">Ready for Pickup</h6>
+                                    <p class="text-muted small mb-0">
+                                        {% if order.status in 'ready,delivered' %}
+                                            {{ order.actual_ready_time|time:"H:i"|default:order.updated_at|time:"H:i" }}
+                                        {% else %}
+                                            Pending
+                                        {% endif %}
+                                    </p>
+                                    <small class="{% if order.status in 'ready,delivered' %}text-success{% else %}text-muted{% endif %}">
+                                        {% if order.status in 'ready,delivered' %}
+                                            Your order is ready for pickup
+                                        {% else %}
+                                            Waiting for preparation to complete
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item {% if order.status == 'delivered' %}active{% endif %}">
+                                <div class="timeline-marker {% if order.status == 'delivered' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    <i class="fas fa-check text-white"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6 class="fw-bold">Delivered</h6>
+                                    <p class="text-muted small mb-0">
+                                        {% if order.status == 'delivered' %}
+                                            {{ order.updated_at|time:"H:i" }}
+                                        {% else %}
+                                            Pending
+                                        {% endif %}
+                                    </p>
+                                    <small class="{% if order.status == 'delivered' %}text-success{% else %}text-muted{% endif %}">
+                                        {% if order.status == 'delivered' %}
+                                            Order completed successfully
+                                        {% else %}
+                                            Waiting for delivery
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Estimated Time with Live Countdown -->
+                {% if order.estimated_ready_time %}
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            <h6 class="fw-bold mb-3">
+                                <i class="fas fa-clock me-2"></i>Estimated Ready Time
+                            </h6>
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <p class="mb-0">
+                                        Ready by: <strong>{{ order.estimated_ready_time|time:"h:i A" }}</strong>
+                                        {% if not order.actual_ready_time %}
+                                        <br>
+                                        <small class="text-muted">
+                                            ({{ order.estimated_ready_time|timeuntil }} from now)
+                                        </small>
+                                        {% endif %}
+                                        {% if order.actual_ready_time %}
+                                            <br><small class="text-success">
+                                                <i class="fas fa-check-circle"></i> Actually ready at: {{ order.actual_ready_time|time:"h:i A" }}
+                                            </small>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    {% if not order.actual_ready_time and order.status != 'delivered' and order.status != 'cancelled' %}
+                                    <div class="text-center">
+                                        <div id="countdown-timer"
+                                             data-target-time="{{ order.estimated_ready_time|date:'c' }}"
+                                             class="fs-4 fw-bold text-primary">
+                                            <i class="fas fa-spinner fa-spin"></i> Calculating...
+                                        </div>
+                                        <small class="text-muted">Live countdown</small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Order Items -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fas fa-list me-2"></i>Order Items
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th class="text-center">Quantity</th>
+                                        <th class="text-center">Price</th>
+                                        <th class="text-center">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order.items.all %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if item.food_item.image %}
+                                                <img src="{{ item.food_item.image.url }}" alt="{{ item.food_item.name }}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                                {% else %}
+                                                <div class="bg-light rounded d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                                    <i class="fas fa-utensils text-muted"></i>
+                                                </div>
+                                                {% endif %}
+                                                <div>
+                                                    <strong>{{ item.food_item.name }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">{{ item.food_item.get_category_display }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-primary">{{ item.quantity }}</span>
+                                        </td>
+                                        <td class="text-center">₹{{ item.price }}</td>
+                                        <td class="text-center fw-bold">₹{{ item.subtotal }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-primary">
+                                        <td colspan="3" class="text-end fw-bold">Total:</td>
+                                        <td class="text-center fw-bold">₹{{ order.total }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex gap-3 flex-wrap">
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-primary flex-fill">
+                                <i class="fas fa-home me-2"></i>Back to Dashboard
+                            </a>
+                            {% if order.status == 'delivered' %}
+                            <a href="#" class="btn btn-warning flex-fill">
+                                <i class="fas fa-star me-2"></i>Rate Order
+                            </a>
+                            {% endif %}
+                            <button class="btn btn-outline-secondary flex-fill" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>Print Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Support Information -->
+        <div class="row mt-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-headset me-2"></i>Need Help?
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="small mb-2"><strong>Contact Support:</strong></p>
+                                <ul class="list-unstyled small">
+                                    <li><i class="fas fa-phone text-primary me-2"></i>+91 9447722297</li>
+                                    <li><i class="fas fa-envelope text-primary me-2"></i>macteen@gmail.com</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="small mb-2"><strong>Service Hours:</strong></p>
+                                <ul class="list-unstyled small">
+                                    <li><i class="fas fa-calendar text-primary me-2"></i>7 days a week</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Live Countdown Timer
+    const countdownElement = document.getElementById('countdown-timer');
+    if (countdownElement) {
+        const targetTime = new Date(countdownElement.dataset.targetTime);
+
+        function updateCountdown() {
+            const now = new Date();
+            const difference = targetTime - now;
+
+            // Debug logging
+            console.log('⏰ Countdown Debug:', {
+                targetTime: targetTime.toISOString(),
+                now: now.toISOString(),
+                difference: difference,
+                differenceMinutes: Math.floor(difference / (1000 * 60))
+            });
+
+            if (difference <= 0) {
+                countdownElement.innerHTML = '<i class="fas fa-check-circle text-success"></i> Ready!';
+                countdownElement.classList.remove('text-primary', 'text-warning', 'text-danger');
+                countdownElement.classList.add('text-success');
+                return;
+            }
+
+            // Calculate time components
+            const hours = Math.floor(difference / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            // Format display
+            let displayText = '';
+            if (hours > 0) {
+                displayText = `${hours}h ${minutes}m ${seconds}s`;
+            } else if (minutes > 0) {
+                displayText = `${minutes}m ${seconds}s`;
+            } else {
+                displayText = `${seconds}s`;
+            }
+
+            // Add icon and color based on time remaining
+            let icon = '';
+            countdownElement.classList.remove('text-primary', 'text-warning', 'text-danger');
+
+            if (minutes <= 5 && hours === 0) {
+                icon = '<i class="fas fa-fire text-danger"></i> ';
+                countdownElement.classList.add('text-danger');
+            } else if (minutes <= 15 && hours === 0) {
+                icon = '<i class="fas fa-hourglass-half text-warning"></i> ';
+                countdownElement.classList.add('text-warning');
+            } else {
+                icon = '<i class="fas fa-clock text-primary"></i> ';
+                countdownElement.classList.add('text-primary');
+            }
+
+            countdownElement.innerHTML = icon + displayText;
+        }
+
+        // Update immediately and then every second
+        updateCountdown();
+        const countdownInterval = setInterval(updateCountdown, 1000);
+
+        // Clear countdown when page is unloaded
+        window.addEventListener('beforeunload', function() {
+            clearInterval(countdownInterval);
+        });
+    }
+
+    // Auto-refresh tracking every 30 seconds
+    let refreshInterval = setInterval(() => {
+        // In a real application, this would make an AJAX call to check for updates
+        console.log('Checking for order updates...');
+    }, 30000);
+    
+    // Clear interval when page is unloaded
+    window.addEventListener('beforeunload', function() {
+        clearInterval(refreshInterval);
+    });
+    
+    // Add animation to timeline items
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    timelineItems.forEach((item, index) => {
+        setTimeout(() => {
+            item.style.opacity = '1';
+            item.style.transform = 'translateX(0)';
+        }, index * 200);
+    });
+});
+</script>
+
+<style>
+#countdown-timer {
+    transition: color 0.3s ease;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.5s ease;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-left: 20px;
+}
+
+.timeline-item.active .timeline-content {
+    background: rgba(99, 102, 241, 0.05);
+    border-left: 4px solid #6366f1;
+}
+
+@media print {
+    .btn, .navbar, .footer { display: none !important; }
+    .timeline::before { display: none !important; }
+    .timeline-marker { display: none !important; }
+}
+</style>
+{% endblock %} 

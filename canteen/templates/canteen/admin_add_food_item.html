@@ -1,0 +1,162 @@
+{% extends 'canteen/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-plus"></i> Add New Food Item
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Food Item Name *</label>
+                                    {{ form.name }}
+                                    <div class="text-danger small">{{ form.name.errors }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Category *</label>
+                                    {{ form.category }}
+                                    <div class="text-danger small">{{ form.category.errors }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Price (₹) *</label>
+                                    {{ form.price }}
+                                    <div class="text-danger small">{{ form.price.errors }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Initial Stock *</label>
+                                    {{ form.stock }}
+                                    <div class="text-danger small">{{ form.stock.errors }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Preparation Time (mins)</label>
+                                    {{ form.preparation_time }}
+                                    <div class="text-danger small">{{ form.preparation_time.errors }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Food Image</label>
+                                    {{ form.image }}
+                                    <div class="form-text">Upload a high-quality image for better presentation</div>
+                                    <div class="text-danger small">{{ form.image.errors }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                            <div class="text-danger small">{{ form.description.errors }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-check mb-2">
+                                    {{ form.is_available }}
+                                    <label class="form-check-label">Available for Ordering</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check mb-2">
+                                    {{ form.is_special }}
+                                    <label class="form-check-label">Mark as Special Item</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check mb-2">
+                                    {{ form.is_combo }}
+                                    <label class="form-check-label">Combo Item</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'admin_food_management' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Food Management
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Add Food Item
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Preview image before upload
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            // You can add image preview functionality here if needed
+            console.log('Image selected:', file.name);
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const name = document.getElementById('name').value.trim();
+    const category = document.getElementById('category').value;
+    const price = document.getElementById('price').value;
+    const stock = document.getElementById('stock').value;
+    
+    if (!name) {
+        e.preventDefault();
+        alert('Please enter a food item name');
+        return;
+    }
+    
+    if (!category) {
+        e.preventDefault();
+        alert('Please select a category');
+        return;
+    }
+    
+    if (!price || price <= 0) {
+        e.preventDefault();
+        alert('Please enter a valid price');
+        return;
+    }
+    
+    if (stock < 0) {
+        e.preventDefault();
+        alert('Stock cannot be negative');
+        return;
+    }
+});
+</script>
+{% endblock %} 

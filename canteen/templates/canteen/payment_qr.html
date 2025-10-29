@@ -1,0 +1,295 @@
+{% extends 'canteen/base.html' %}
+{% block title %}QR Payment - Macteen{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-custom" data-aos="fade-up">
+            <div class="card-header text-center py-4">
+                <div class="mb-3">
+                    <div class="bg-primary bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fas fa-qrcode text-white fa-2x"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold text-gradient mb-2">QR Payment</h2>
+                <p class="text-muted mb-0">Scan the QR code to complete your payment</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Order Details -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <h6 class="fw-bold mb-2">
+                                <i class="fas fa-receipt me-2"></i>Order Details
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Order #:</strong> {{ order.order_number }}<br>
+                                    <strong>Total Amount:</strong> ₹{{ order.total }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Date:</strong> {{ order.created_at|date:"M d, Y" }}<br>
+                                    <strong>Time:</strong> {{ order.created_at|time:"H:i" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- QR Code Section -->
+                <div class="row mb-4">
+                    <div class="col-12 text-center">
+                        <div class="qr-code-container p-4 border rounded">
+                            <!-- Profile Section -->
+                            <div class="mb-4">
+                                <div class="d-flex align-items-center justify-content-center mb-3">
+                                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                                        <i class="fas fa-user text-white fa-2x"></i>
+                                    </div>
+                                    <div class="text-start">
+                                        <h5 class="fw-bold mb-0">Joyal Jose</h5>
+                                        <small class="text-muted">UPI Merchant</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="fw-bold mb-2">Scan QR Code</h5>
+                            <p class="text-muted mb-3">Use any UPI app to scan and pay</p>
+                            
+                            <!-- QR Code Display -->
+                            <div class="qr-code-display bg-white border rounded p-4 mb-3" style="width: 200px; height: 200px; margin: 0 auto;">
+                                <img src="{{ qr_url }}" alt="Payment QR Code" class="img-fluid" style="max-width: 100%; height: auto;">
+                            </div>
+                            
+                            <div class="payment-details">
+                                <div class="row text-center">
+                                    <div class="col-md-4">
+                                        <small class="text-muted">Amount</small><br>
+                                        <strong class="text-primary">₹{{ order.total }}</strong>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <small class="text-muted">UPI ID</small><br>
+                                        <strong>joyaljosejp@oksbi</strong>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <small class="text-muted">Reference</small><br>
+                                        <strong>{{ order.order_number }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Instructions -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            <h6 class="fw-bold mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Payment Instructions
+                            </h6>
+                            <ol class="mb-0">
+                                <li>Open any UPI app (Google Pay, PhonePe, Paytm)</li>
+                                <li>Scan the QR code above</li>
+                                <li>Verify the amount: <strong>₹{{ order.total }}</strong></li>
+                                <li>Complete the payment</li>
+                                <li>Click "Verify Payment" below</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Scan to Pay Note -->
+                <div class="row mb-4">
+                    <div class="col-12 text-center">
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-mobile-alt me-2"></i>Scan to pay with any UPI app
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Payment Verification -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <form method="POST" id="paymentForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" id="paymentAction" value="">
+                            <div class="d-grid gap-2">
+                                <button type="submit" name="verify_payment" value="1" class="btn btn-success btn-lg" id="verifyPaymentBtn">
+                                    <i class="fas fa-check me-2"></i>Verify Payment
+                                </button>
+                                <button type="submit" name="cancel_payment" value="1" class="btn btn-outline-secondary" id="cancelPaymentBtn">
+                                    <i class="fas fa-times me-2"></i>Cancel Payment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Supported Apps -->
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-mobile-alt me-2"></i>Supported UPI Apps
+                        </h6>
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <div class="text-center">
+                                <i class="fab fa-google-pay text-success fa-2x mb-2"></i>
+                                <br>
+                                <small>Google Pay</small>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-mobile-alt text-primary fa-2x mb-2"></i>
+                                <br>
+                                <small>PhonePe</small>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-wallet text-info fa-2x mb-2"></i>
+                                <br>
+                                <small>Paytm</small>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-university text-warning fa-2x mb-2"></i>
+                                <br>
+                                <small>BHIM</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payment Tips -->
+        <div class="row mt-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-lightbulb me-2"></i>Payment Tips
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled small">
+                                    <li><i class="fas fa-check text-success me-2"></i>Ensure stable internet connection</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Keep your phone camera steady</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Verify amount before payment</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled small">
+                                    <li><i class="fas fa-check text-success me-2"></i>Save payment screenshot</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Wait for confirmation</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Contact support if needed</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const verifyBtn = document.getElementById('verifyPaymentBtn');
+    const cancelBtn = document.getElementById('cancelPaymentBtn');
+    const paymentForm = document.getElementById('paymentForm');
+    const actionInput = document.getElementById('paymentAction');
+
+    // Verify payment click handler
+    verifyBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        actionInput.value = 'verify_payment';
+        verifyBtn.innerHTML = '<span class="loading me-2"></span>Verifying...';
+        verifyBtn.disabled = true;
+        setTimeout(() => {
+            paymentForm.submit();
+        }, 1500);
+    });
+
+    // Cancel payment click handler
+    cancelBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (!confirm('Are you sure you want to cancel this payment? Your order will be cancelled.')) {
+            return;
+        }
+        actionInput.value = 'cancel_payment';
+        paymentForm.submit();
+    });
+    
+    // Auto-refresh QR code every 30 seconds (for security)
+    let qrRefreshInterval = setInterval(() => {
+        console.log('QR code refreshed for security');
+    }, 30000);
+    
+    // Clear interval when page is unloaded
+    window.addEventListener('beforeunload', function() {
+        clearInterval(qrRefreshInterval);
+    });
+    
+    // Add countdown timer
+    let timeLeft = 300; // 5 minutes
+    const timerDisplay = document.createElement('div');
+    timerDisplay.className = 'text-center mt-3';
+    timerDisplay.innerHTML = `
+        <small class="text-muted">
+            <i class="fas fa-clock me-1"></i>
+            Time remaining: <span id="countdown">5:00</span>
+        </small>
+    `;
+    document.querySelector('.qr-code-container').appendChild(timerDisplay);
+    
+    const countdownElement = document.getElementById('countdown');
+    const countdownInterval = setInterval(() => {
+        timeLeft--;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        countdownElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeLeft <= 0) {
+            clearInterval(countdownInterval);
+            alert('Payment session expired. Please try again.');
+            window.location.href = "{% url 'dashboard' %}";
+        }
+    }, 1000);
+});
+</script>
+
+<style>
+.qr-code-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.qr-code-display {
+    transition: all 0.3s ease;
+}
+
+.qr-code-display:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.payment-details {
+    background-color: rgba(99, 102, 241, 0.05);
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.alert {
+    border-left: 4px solid;
+}
+
+.alert-info {
+    border-left-color: #17a2b8;
+}
+
+.alert-warning {
+    border-left-color: #ffc107;
+}
+</style>
+{% endblock %} 

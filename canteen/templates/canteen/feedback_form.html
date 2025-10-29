@@ -1,0 +1,499 @@
+{% extends 'canteen/base.html' %}
+{% load static %}
+
+{% block title %}Food Review - CanteenHub{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-custom" data-aos="fade-up">
+                <div class="card-header text-center py-4">
+                    <div class="mb-3">
+                        <div class="bg-primary bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-star text-white fa-2x"></i>
+                        </div>
+                    </div>
+                    <h2 class="fw-bold text-gradient mb-2">Rate Our Food</h2>
+                    <p class="text-muted mb-0">Share your experience with our dishes</p>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Food Item Selection -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="fw-bold mb-3">
+                                <i class="fas fa-utensils me-2"></i>Select a food item to review
+                            </h5>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body text-center">
+                                            <div class="mb-3">
+                                                <i class="fas fa-search text-primary fa-2x"></i>
+                                            </div>
+                                            <h6 class="fw-bold">Browse & Review</h6>
+                                            <p class="text-muted small">Choose any food item from our menu to leave a detailed review</p>
+                                            <p class="mb-0">
+                                                <a href="{% url 'dashboard' %}" class="btn btn-outline-primary btn-sm me-2">
+                                                    <i class="fas fa-eye me-2"></i>Browse Menu
+                                                </a>
+                                                <span class="text-muted">or select from dropdown below</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if food_item %}
+                    <!-- Food Item Review Form -->
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    <h6 class="fw-bold mb-2">
+                                        <i class="fas fa-utensils me-2"></i>Reviewing: {{ food_item.name }}
+                                    </h6>
+                                    <p class="mb-0">{{ food_item.description }}</p>
+                                    <p class="mb-0"><strong>Price:</strong> ₹{{ food_item.price }}</p>
+                                    <p class="mb-0"><strong>Category:</strong> {{ food_item.get_category_display }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Review Title -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label for="title" class="form-label fw-bold">
+                                    <i class="fas fa-heading me-2"></i>Review Title (Optional)
+                                </label>
+                                <input type="text" class="form-control" id="title" name="title"
+                                       placeholder="Summarize your experience in a few words...">
+                            </div>
+                        </div>
+
+                        <!-- Rating Selection -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-star me-2"></i>How would you rate this dish?
+                                </label>
+                                <div class="rating-container mb-3">
+                                    <div class="google-rating">
+                                        <input type="radio" id="star5" name="rating" value="5" required>
+                                        <label for="star5" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+
+                                        <input type="radio" id="star4" name="rating" value="4">
+                                        <label for="star4" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+
+                                        <input type="radio" id="star3" name="rating" value="3">
+                                        <label for="star3" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+
+                                        <input type="radio" id="star2" name="rating" value="2">
+                                        <label for="star2" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+
+                                        <input type="radio" id="star1" name="rating" value="1">
+                                        <label for="star1" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+                                    </div>
+                                    <div class="rating-display mt-2">
+                                        <span class="rating-text">Click to rate</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comment Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label for="comment" class="form-label fw-bold">
+                                    <i class="fas fa-comment me-2"></i>Your Review *
+                                </label>
+                                <textarea
+                                    class="form-control"
+                                    id="comment"
+                                    name="comment"
+                                    rows="4"
+                                    placeholder="Share your detailed experience with this dish - what did you like or dislike? Would you order it again?"
+                                    required
+                                ></textarea>
+                                <div class="form-text">* Required field - Please share your honest experience to help others!</div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendation -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="would_recommend" name="would_recommend" checked>
+                                    <label class="form-check-label" for="would_recommend">
+                                        <i class="fas fa-thumbs-up me-2"></i>I would recommend this dish to others
+                                    </label>
+                                </div>
+                                <small class="text-muted">Help other users know if this is worth trying!</small>
+                            </div>
+                        </div>
+
+                        <!-- Privacy Settings -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="fw-bold mb-3">Privacy Settings</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="is_public" name="is_public" checked>
+                                            <label class="form-check-label" for="is_public">
+                                                <i class="fas fa-globe me-2"></i>Make this review public
+                                            </label>
+                                        </div>
+                                        <small class="text-muted">Visible to all users</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="is_anonymous" name="is_anonymous">
+                                            <label class="form-check-label" for="is_anonymous">
+                                                <i class="fas fa-user-secret me-2"></i>Post anonymously
+                                            </label>
+                                        </div>
+                                        <small class="text-muted">Hide your name from public view</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <button type="submit" class="btn btn-primary flex-fill">
+                                        <i class="fas fa-paper-plane me-2"></i>Submit Review
+                                    </button>
+                                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary flex-fill">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    {% else %}
+                    <!-- Food Item Selection Form -->
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- Food Item Selection -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label for="food_item_id" class="form-label fw-bold">
+                                    <i class="fas fa-utensils me-2"></i>Select a food item to review
+                                </label>
+                                <select class="form-select" id="food_item_id" name="food_item_id" required>
+                                    <option value="">Choose a food item...</option>
+                                    {% for item in available_food_items %}
+                                    <option value="{{ item.id }}" {% if item.id == food_item.id %}selected{% endif %}>
+                                        {{ item.name }} - {{ item.get_category_display }} (₹{{ item.price }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Review Title -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label for="title" class="form-label fw-bold">
+                                    <i class="fas fa-heading me-2"></i>Review Title (Optional)
+                                </label>
+                                <input type="text" class="form-control" id="title" name="title"
+                                       placeholder="Summarize your experience in a few words...">
+                            </div>
+                        </div>
+
+                        <!-- Rating Selection -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-star me-2"></i>How would you rate this dish?
+                                </label>
+                                <div class="rating-container mb-3">
+                                    <div class="google-rating">
+                                        <input type="radio" id="star5" name="rating" value="5" required>
+                                        <label for="star5" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+
+                                        <input type="radio" id="star4" name="rating" value="4">
+                                        <label for="star4" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+
+                                        <input type="radio" id="star3" name="rating" value="3">
+                                        <label for="star3" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+
+                                        <input type="radio" id="star2" name="rating" value="2">
+                                        <label for="star2" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+
+                                        <input type="radio" id="star1" name="rating" value="1">
+                                        <label for="star1" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+                                    </div>
+                                    <div class="rating-display mt-2">
+                                        <span class="rating-text">Click to rate</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comment Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label for="comment" class="form-label fw-bold">
+                                    <i class="fas fa-comment me-2"></i>Your Review *
+                                </label>
+                                <textarea
+                                    class="form-control"
+                                    id="comment"
+                                    name="comment"
+                                    rows="4"
+                                    placeholder="Share your detailed experience with this dish - what did you like or dislike? Would you order it again?"
+                                    required
+                                ></textarea>
+                                <div class="form-text">* Required field - Please share your honest experience to help others!</div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendation -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="would_recommend" name="would_recommend" checked>
+                                    <label class="form-check-label" for="would_recommend">
+                                        <i class="fas fa-thumbs-up me-2"></i>I would recommend this dish to others
+                                    </label>
+                                </div>
+                                <small class="text-muted">Help other users know if this is worth trying!</small>
+                            </div>
+                        </div>
+
+                        <!-- Privacy Settings -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="fw-bold mb-3">Privacy Settings</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="is_public" name="is_public" checked>
+                                            <label class="form-check-label" for="is_public">
+                                                <i class="fas fa-globe me-2"></i>Make this review public
+                                            </label>
+                                        </div>
+                                        <small class="text-muted">Visible to all users</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="is_anonymous" name="is_anonymous">
+                                            <label class="form-check-label" for="is_anonymous">
+                                                <i class="fas fa-user-secret me-2"></i>Post anonymously
+                                            </label>
+                                        </div>
+                                        <small class="text-muted">Hide your name from public view</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <button type="submit" class="btn btn-primary flex-fill">
+                                        <i class="fas fa-paper-plane me-2"></i>Submit Review
+                                    </button>
+                                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary flex-fill">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    {% endif %}
+
+                    <!-- No Food Item Selected Message -->
+                    {% if not food_item %}
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="alert alert-info text-center">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>How to leave a review:</strong><br>
+                                1. Select any food item from the dropdown above<br>
+                                2. Or go to our menu and click the star icon <i class="fas fa-star"></i> on any food item<br>
+                                3. Rate the dish (1-5 stars) and add your comments
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Google-style star rating interactions
+    const ratingContainers = document.querySelectorAll('.rating-container');
+
+    ratingContainers.forEach(container => {
+        const ratingDisplay = container.querySelector('.rating-display .rating-text');
+        const starInputs = container.querySelectorAll('input[name="rating"]');
+
+        // Rating descriptions (Google style - just show the number)
+        const ratingDescriptions = {
+            5: '★★★★★ Excellent',
+            4: '★★★★☆ Very Good',
+            3: '★★★☆☆ Good',
+            2: '★★☆☆☆ Fair',
+            1: '★☆☆☆☆ Poor'
+        };
+
+        // Update display when rating changes
+        starInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                const rating = this.value;
+                if (ratingDisplay) {
+                    ratingDisplay.textContent = ratingDescriptions[rating] || 'Click to rate';
+                    ratingDisplay.style.color = '#333';
+                }
+            });
+        });
+
+        // Handle hover effects for better UX
+        const stars = container.querySelectorAll('.star');
+        stars.forEach((star, index) => {
+            star.addEventListener('mouseenter', function() {
+                const rating = this.previousElementSibling?.value || this.querySelector('input')?.value;
+                if (rating && ratingDisplay) {
+                    ratingDisplay.textContent = ratingDescriptions[rating];
+                    ratingDisplay.style.color = '#ffc107';
+                }
+            });
+
+            star.addEventListener('mouseleave', function() {
+                const checkedInput = container.querySelector('input[name="rating"]:checked');
+                if (checkedInput && ratingDisplay) {
+                    const rating = checkedInput.value;
+                    ratingDisplay.textContent = ratingDescriptions[rating];
+                    ratingDisplay.style.color = '#333';
+                } else if (ratingDisplay) {
+                    ratingDisplay.textContent = 'Click to rate';
+                    ratingDisplay.style.color = '#666';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.rating-container {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.google-rating {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 8px;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.google-rating input[type="radio"] {
+    display: none;
+}
+
+.star {
+    cursor: pointer;
+    font-size: 2.5rem;
+    color: #94a3b8; /* Use gray-400 from theme */
+    transition: all 0.3s ease;
+    position: relative;
+    display: inline-block;
+}
+
+.star:hover,
+.google-rating input[type="radio"]:checked ~ .star {
+    color: #ffc107;
+    transform: scale(1.1);
+}
+
+/* Fill stars up to the selected one */
+.google-rating input[type="radio"]:checked ~ .star,
+.google-rating input[type="radio"]:checked ~ .star ~ .star,
+.google-rating .star:hover,
+.google-rating .star:hover ~ .star {
+    color: #ffc107;
+}
+
+/* Add subtle animation */
+.star {
+    transition: all 0.2s ease;
+}
+
+.star:hover {
+    transform: scale(1.15) rotate(5deg);
+}
+
+.rating-display {
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.rating-text {
+    font-size: 1rem;
+    color: #666;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.google-rating input[type="radio"]:checked ~ .rating-text {
+    color: #ffc107;
+    font-weight: 600;
+}
+
+/* Mobile responsive */
+@media (max-width: 576px) {
+    .google-rating {
+        gap: 5px;
+    }
+
+    .star {
+        font-size: 2rem;
+    }
+}
+</style>
+{% endblock %}

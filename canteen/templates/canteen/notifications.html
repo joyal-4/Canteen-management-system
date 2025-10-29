@@ -1,0 +1,53 @@
+{% extends 'canteen/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 text-gradient"><i class="fas fa-bell me-2"></i>Notifications</h2>
+            <small class="text-muted">Stay updated on your orders and payments</small>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Menu</a>
+    </div>
+
+    {% if notifications %}
+        <div class="position-relative">
+            <div class="border-start border-3" style="position:absolute; left: 15px; top: 0; bottom: 0; border-color: rgba(211,47,47,0.25) !important;"></div>
+            <div class="vstack gap-3">
+                {% for n in notifications %}
+                <div class="d-flex align-items-start">
+                    <div class="bg-white rounded-circle shadow-custom d-flex align-items-center justify-content-center" style="width:32px;height:32px; z-index:1;">
+                        {% if n.notification_type == 'order_status' %}
+                            <i class="fas fa-receipt text-primary"></i>
+                        {% elif n.notification_type == 'payment' %}
+                            <i class="fas fa-credit-card text-success"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle text-secondary"></i>
+                        {% endif %}
+                    </div>
+                    <div class="ms-3 flex-grow-1">
+                        <div class="card shadow-custom">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h6 class="mb-0">{{ n.title }}</h6>
+                                    <small class="text-muted"><i class="far fa-clock me-1"></i>{{ n.created_at|date:'M d, Y · H:i' }}</small>
+                                </div>
+                                <p class="mb-0">{{ n.message }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="mb-3"><i class="fas fa-bell-slash fa-3x text-muted"></i></div>
+            <p class="text-muted mb-0">No notifications yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+
